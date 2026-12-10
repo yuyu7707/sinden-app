@@ -190,7 +190,8 @@ def test_mirror_and_lamp_animations_keep_the_text(aoi, hikaru, login_as, fake_ai
     speaker.post(f"/shrine/{visit.id}/reflect", data={"body": "遅くて不安だった"})
     html = speaker.get(f"/shrine/{visit.id}").get_data(as_text=True)
     assert "mirror-fog" in html
-    assert html.count("art-page") >= 5
+    # 描いた絵（SVG）ならページがめくれる。写真の本なら、めくれる絵はない
+    assert html.count("art-page") >= 5 or "art-photo-book" in html
     # 飾りがあっても、本文は消えない
     assert "鏡：遅くて不安だっ" in html and "灯：遅くて不安だった" in html
 
@@ -200,8 +201,8 @@ def test_mirror_and_lamp_illustrations_are_shown(aoi, hikaru, login_as, fake_ai)
     speaker, _ = speaker_and_listener(visit, aoi, a, h)
     speaker.post(f"/shrine/{visit.id}/reflect", data={"body": "遅くて不安だった"})
     html = speaker.get(f"/shrine/{visit.id}").get_data(as_text=True)
-    assert 'class="art-mirror"' in html
-    assert 'class="art-lamp"' in html
+    assert 'class="art-mirror' in html
+    assert 'class="art-lamp' in html
     assert "fit-box" in html
 
 
@@ -236,3 +237,47 @@ def test_newest_bubble_is_on_top(aoi, hikaru, login_as):
         html = client.get(f"/shrine/{visit.id}").get_data(as_text=True)
         # 新しい言葉（ふたつ目）が、先に出る
         assert html.index("ふたつ目の言葉") < html.index("ひとつ目の言葉")
+
+
+def reflected_html(aoi, hikaru, login_as):
+    visit, a, h = open_shrine(aoi, hikaru, login_as)
+    speaker, _ = speaker_and_listener(visit, aoi, a, h)
+    speaker.post(f"/shrine/{visit.id}/reflect", data={"body": "遅くて不安だった"})
+    return speaker.get(f"/shrine/{visit.id}").get_data(as_text=True)
+
+
+def test_photo_mirror_and_book_are_used_when_the_images_exist(
+    app, aoi, hikaru, login_as, fake_ai
+):
+    app.jinja_env.globals["static_exists"] = lambda filename: True
+    html = reflected_html(aoi, hikaru, login_as)
+    assert "art-photo-mirror" in html and "mirror-frame.webp" in html
+    assert "art-photo-book" in html and "book.webp" in html
+    assert '<svg class="art-mirror"' not in html
+    # 写真でも、本文は消えず、自動エスケープのまま
+    assert "鏡：遅くて不安だっ" in html and "灯：遅くて不安だった" in html
+
+
+def test_drawn_mirror_and_book_are_used_when_the_images_are_missing(
+    app, aoi, hikaru, login_as, fake_ai
+):
+    app.jinja_env.globals["static_exists"] = lambda filename: False
+    html = reflected_html(aoi, hikaru, login_as)
+    assert "art-photo-mirror" not in html and "art-photo-book" not in html
+    assert '<svg class="art-mirror"' in html and '<svg class="art-lamp"' in html
+    assert html.count("art-page") >= 5
+
+
+def test_temple_and_goddess_are_hidden_only_while_the_speaker_sees_the_mirror(
+    aoi, hikaru, login_as, fake_ai
+):
+    visit, a, h = open_shrine(aoi, hikaru, login_as)
+    speaker, listener = speaker_and_listener(visit, aoi, a, h)
+    before = speaker.get(f"/shrine/{visit.id}").get_data(as_text=True)
+    assert 'class="stage ' in before
+    speaker.post(f"/shrine/{visit.id}/reflect", data={"body": "遅くて不安だった"})
+    after = speaker.get(f"/shrine/{visit.id}").get_data(as_text=True)
+    assert "mirror-stage" in after and 'class="stage ' not in after
+    # 聴く側の画面には、いつも通り神殿と女神が出る（鏡と灯は出ない）
+    other = listener.get(f"/shrine/{visit.id}").get_data(as_text=True)
+    assert 'class="stage ' in other and "mirror-stage" not in other

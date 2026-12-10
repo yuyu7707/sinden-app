@@ -85,6 +85,18 @@ def create_app(config=None):
     login_manager.login_view = "auth.login"
     login_manager.login_message = "ログインしてください"
 
+    # 見た目の確認用の仮の AI（開発サーバー専用）。本番で設定されていたら、起動しない
+    use_preview_ai = (
+        os.environ.get("SINDEN_FAKE_AI") == "1" and not app.config["AI_SERVICE"]
+    )
+    if use_preview_ai:
+        if not app.debug:
+            raise RuntimeError("SINDEN_FAKE_AI は、デバッグ起動のときだけ使えます")
+        from sinden.services import preview_ai
+
+        app.config["AI_SERVICE"] = preview_ai
+        # 何度でも試せるように、無料の回数を増やす（仮の AI は費用がかからない）
+        app.config["MIRROR_FREE_PER_MONTH"] = 999
     app.extensions["ai"] = app.config["AI_SERVICE"] or ai
     app.extensions["payment"] = app.config["PAYMENT_SERVICE"] or payment
 

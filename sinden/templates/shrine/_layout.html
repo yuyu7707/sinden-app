@@ -9,7 +9,10 @@
      data-turn="{{ visit.pleas|length }}"
      data-user="{{ current_user.id }}"
      data-home-url="{{ url_for('home.index') }}">
-  {{ stage(visit, partner, partner_present, intro=intro) }}
+  {# 鏡と灯を見ているあいだは、神殿と女神は出さない（すぐに、鏡と灯が目に入るように） #}
+  {% if not (visit.status == 'pleading' and is_speaker and visit.draft_text is not none) %}
+    {{ stage(visit, partner, partner_present, intro=intro) }}
+  {% endif %}
   <section class="panel">
     {% block panel %}{% endblock %}
   </section>

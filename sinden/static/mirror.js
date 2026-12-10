@@ -28,6 +28,8 @@
   form.addEventListener("submit", (e) => {
     const button = e.submitter;
     if (!button || !button.hasAttribute("data-reflect")) return;
+    // 神殿と女神は消して、すぐに鏡が目に入るようにする
+    document.body.classList.add("reflecting");
     waiting.hidden = false;
     fitAll();
     waiting.scrollIntoView({ block: "center", behavior: "smooth" });

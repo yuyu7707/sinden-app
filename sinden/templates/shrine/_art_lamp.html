@@ -1,4 +1,21 @@
-{# ことばの灯の絵：開いた古書。最初に、ページがパラパラとめくれ、開いたページに言葉が浮かぶ。炎が揺れる #}
+{# ことばの灯の絵。static/img/ に book.webp があれば写真の古書、なければ描いた絵（SVG） #}
+{% if static_exists('img/book.webp') %}
+<div class="art-lamp art-photo-book" role="img" aria-label="開いた古書。本の上で小さな炎が揺れる">
+  <img class="pb-photo" src="{{ url_for('static', filename='img/book.webp') }}" alt="" width="1000" height="601" decoding="async">
+  <svg class="pb-flame" viewBox="0 0 240 70" aria-hidden="true">
+    <defs>
+      <linearGradient id="bFlame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e0742a"/><stop offset=".55" stop-color="#ffb347"/><stop offset="1" stop-color="#fff6d0"/></linearGradient>
+      <radialGradient id="bGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd27a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle class="art-glow" cx="120" cy="36" r="34" fill="url(#bGlow)"/>
+    <path d="M120 12 C 132 26, 136 37, 120 50 C 104 37, 108 26, 120 12 Z" class="art-flame" fill="url(#bFlame)"/>
+    <path d="M120 30 C 126 37, 127 42, 120 47 C 113 42, 114 37, 120 30 Z" fill="#fff6d0" opacity=".9"/>
+    <circle class="art-spark art-spark-1" cx="100" cy="32" r="2.4" fill="#ffe7a8"/>
+    <circle class="art-spark art-spark-2" cx="142" cy="28" r="2.2" fill="#ffe7a8"/>
+    <circle class="art-spark art-spark-3" cx="122" cy="18" r="1.8" fill="#fff6d0"/>
+  </svg>
+</div>
+{% else %}
 <svg class="art-lamp" viewBox="0 0 240 330" role="img" aria-label="開いた古書。ページがパラパラとめくれ、本の上で小さな炎が揺れる">
   <defs>
     <linearGradient id="bPaper" x1="0" y1="0" x2="1" y2="0">
@@ -45,3 +62,4 @@
   <circle class="art-spark art-spark-2" cx="142" cy="22" r="2.2" fill="#ffe7a8"/>
   <circle class="art-spark art-spark-3" cx="122" cy="12" r="1.8" fill="#fff6d0"/>
 </svg>
+{% endif %}
