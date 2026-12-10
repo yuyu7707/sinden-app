@@ -1,4 +1,10 @@
-{# 女神の鏡の絵（この祠のために描いた絵。顔のない女神の影が、霧の中に浮かぶ） #}
+{# 女神の鏡の絵。static/img/ に mirror-frame.webp があれば写真の額縁、なければ描いた絵（SVG）。鏡の面は CSS で描く #}
+{% if static_exists('img/mirror-frame.webp') %}
+<div class="art-mirror art-photo-mirror" role="img" aria-label="金の装飾の額縁の鏡。鏡の中で霧がゆっくり渦を巻く">
+  <span class="pm-glass" aria-hidden="true"><span class="pm-mist pm-mist-a"></span><span class="pm-mist pm-mist-b"></span></span>
+  <img class="pm-frame" src="{{ url_for('static', filename='img/mirror-frame.webp') }}" alt="" width="560" height="1035" decoding="async">
+</div>
+{% else %}
 <svg class="art-mirror" viewBox="0 0 200 262" role="img" aria-label="金の額縁の楕円の鏡。月桂樹の葉が飾られ、鏡の中で霧が渦を巻き、顔のない女神の影がうっすら浮かぶ">
   <defs>
     <linearGradient id="aFrame" x1="0" y1="0" x2="1" y2="1">
@@ -55,3 +61,4 @@
   <circle class="art-star art-star-2" cx="138" cy="112" r="2.6" fill="#fff"/>
   <circle class="art-star art-star-3" cx="112" cy="176" r="2.8" fill="#fff"/>
 </svg>
+{% endif %}

@@ -57,6 +57,7 @@
 
 - 必ず `uv run` を付ける（`uv run flask run --debug`、`uv run pytest -q`、`uv run ruff check .`）
 - 開発サーバーはポート 8001（marche-app の 8000 と分ける）
+- API キーなしで鏡と灯の見た目を確かめるには `SINDEN_FAKE_AI=1 uv run flask run --debug --port 8001`（仮の AI。デバッグ起動のときだけ有効で、本番で設定すると起動しない。無料の鏡の回数も増える）
 
 ## 作業の進め方
 
